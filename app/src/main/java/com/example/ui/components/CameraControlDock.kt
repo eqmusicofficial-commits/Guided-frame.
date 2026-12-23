@@ -1,0 +1,763 @@
+package com.example.ui.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Cameraswitch
+import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Face
+import androidx.compose.material.icons.rounded.FlashAuto
+import androidx.compose.material.icons.rounded.FlashOff
+import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material.icons.rounded.NorthEast
+import androidx.compose.material.icons.rounded.NorthWest
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SouthEast
+import androidx.compose.material.icons.rounded.SouthWest
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TimerOff
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WbIncandescent
+import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material.icons.rounded.ZoomOut
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.camera.core.CameraSelector
+import coil.compose.AsyncImage
+import com.example.R
+import com.example.model.CapturedPhoto
+import com.example.model.FlashOption
+import com.example.model.FramingMode
+import com.example.model.GuidanceCue
+import com.example.model.GuidanceStatus
+import com.example.model.GuidedCameraUiState
+import com.example.ui.theme.AlertCoral
+import com.example.ui.theme.AmberGold
+import com.example.ui.theme.EmeraldLock
+import com.example.ui.theme.HighContrastBlack
+import com.example.ui.theme.HighContrastGreen
+import com.example.ui.theme.HighContrastYellow
+import com.example.ui.theme.ObsidianBlack
+import com.example.ui.theme.ObsidianSurface
+
+@Composable
+fun GuidedTopBarAndCueBanner(
+    uiState: GuidedCameraUiState,
+    onCycleFlash: () -> Unit,
+    onToggleVoice: () -> Unit,
+    onOpenGuide: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onRepeatCue: () -> Unit,
+    onResumeAutoCapture: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val highContrast = uiState.settings.highContrastOverlay
+    val buttonBg = if (highContrast) HighContrastBlack else ObsidianBlack.copy(alpha = 0.62f)
+    val buttonBorder = if (highContrast) HighContrastYellow else Color.White.copy(alpha = 0.16f)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // Top Floating Utility Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 600.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Flash toggle
+                val flashIcon = when (uiState.flashOption) {
+                    FlashOption.OFF -> Icons.Rounded.FlashOff
+                    FlashOption.AUTO -> Icons.Rounded.FlashAuto
+                    FlashOption.ON -> Icons.Rounded.FlashOn
+                }
+                val flashActive = uiState.flashOption != FlashOption.OFF
+                TopHudIconButton(
+                    icon = flashIcon,
+                    contentDescription = stringResource(R.string.cd_flash_mode),
+                    containerColor = buttonBg,
+                    borderColor = if (flashActive) MaterialTheme.colorScheme.primary else buttonBorder,
+                    iconTint = if (flashActive) MaterialTheme.colorScheme.primary else Color.White,
+                    onClick = onCycleFlash,
+                    tag = "flash_button",
+                )
+
+                // Voice toggle
+                val voiceEnabled = uiState.settings.voiceGuidanceEnabled
+                TopHudIconButton(
+                    icon = if (voiceEnabled) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
+                    contentDescription = stringResource(R.string.cd_voice_toggle),
+                    containerColor = buttonBg,
+                    borderColor = if (voiceEnabled) MaterialTheme.colorScheme.primary else buttonBorder,
+                    iconTint = if (voiceEnabled) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.72f),
+                    onClick = onToggleVoice,
+                    tag = "voice_toggle_button",
+                )
+            }
+
+            // Center Camera Lens & Low Light Status Pill
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = buttonBg,
+                    border = BorderStroke(1.dp, buttonBorder),
+                ) {
+                    val lensLabel = if (uiState.lensFacing == CameraSelector.LENS_FACING_FRONT) {
+                        stringResource(R.string.label_front_camera)
+                    } else {
+                        stringResource(R.string.label_rear_camera)
+                    }
+                    Text(
+                        text = lensLabel.uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+
+                if (uiState.evaluation.isLowLight) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = if (highContrast) HighContrastYellow else AmberGold.copy(alpha = 0.24f),
+                        border = BorderStroke(1.dp, if (highContrast) HighContrastBlack else AmberGold),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.WbIncandescent,
+                                contentDescription = null,
+                                tint = if (highContrast) HighContrastBlack else AmberGold,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.cue_low_light_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (highContrast) HighContrastBlack else AmberGold,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TopHudIconButton(
+                    icon = Icons.AutoMirrored.Rounded.HelpOutline,
+                    contentDescription = stringResource(R.string.cd_open_guide),
+                    containerColor = buttonBg,
+                    borderColor = buttonBorder,
+                    iconTint = Color.White,
+                    onClick = onOpenGuide,
+                    tag = "guide_button",
+                )
+
+                TopHudIconButton(
+                    icon = Icons.Rounded.Tune,
+                    contentDescription = stringResource(R.string.cd_open_settings),
+                    containerColor = buttonBg,
+                    borderColor = buttonBorder,
+                    iconTint = Color.White,
+                    onClick = onOpenSettings,
+                    tag = "settings_button",
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Live Spoken Guidance Pill Banner (Tap to repeat cue aloud!)
+        LiveGuidanceBanner(
+            uiState = uiState,
+            onRepeatCue = onRepeatCue,
+            onResumeAutoCapture = onResumeAutoCapture,
+        )
+    }
+}
+
+@Composable
+private fun TopHudIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    containerColor: Color,
+    borderColor: Color,
+    iconTint: Color,
+    onClick: () -> Unit,
+    tag: String,
+) {
+    Surface(
+        shape = CircleShape,
+        color = containerColor,
+        border = BorderStroke(1.2.dp, borderColor),
+    ) {
+        IconButton(
+            onClick = onClick,
+            colors = IconButtonDefaults.iconButtonColors(contentColor = iconTint),
+            modifier = Modifier.testTag(tag),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun LiveGuidanceBanner(
+    uiState: GuidedCameraUiState,
+    onRepeatCue: () -> Unit,
+    onResumeAutoCapture: () -> Unit,
+) {
+    val highContrast = uiState.settings.highContrastOverlay
+    val isLocked = uiState.evaluation.status == GuidanceStatus.CENTERED ||
+        uiState.evaluation.status == GuidanceStatus.COUNTDOWN
+
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            isLocked -> if (highContrast) HighContrastGreen else EmeraldLock
+            uiState.evaluation.cue == GuidanceCue.STRAIGHTEN_PHONE -> AlertCoral
+            uiState.evaluation.status == GuidanceStatus.ADJUSTING -> if (highContrast) HighContrastYellow else AmberGold
+            else -> if (highContrast) HighContrastYellow else Color.White.copy(alpha = 0.28f)
+        },
+        animationSpec = tween(220),
+        label = "banner_border",
+    )
+
+    val containerColor by animateColorAsState(
+        targetValue = when {
+            highContrast -> HighContrastBlack
+            isLocked -> Color(0xD9072A15)
+            else -> Color(0xCC0B101A)
+        },
+        animationSpec = tween(220),
+        label = "banner_bg",
+    )
+
+    val cueIcon = when {
+        uiState.isAutoCapturePaused -> Icons.Rounded.CheckCircle
+        isLocked -> Icons.Rounded.CheckCircle
+        else -> when (uiState.evaluation.cue) {
+            GuidanceCue.MOVE_LEFT -> Icons.AutoMirrored.Rounded.ArrowBack
+            GuidanceCue.MOVE_RIGHT -> Icons.AutoMirrored.Rounded.ArrowForward
+            GuidanceCue.MOVE_UP -> Icons.Rounded.ArrowUpward
+            GuidanceCue.MOVE_DOWN -> Icons.Rounded.ArrowDownward
+            GuidanceCue.MOVE_UP_LEFT -> Icons.Rounded.NorthWest
+            GuidanceCue.MOVE_UP_RIGHT -> Icons.Rounded.NorthEast
+            GuidanceCue.MOVE_DOWN_LEFT -> Icons.Rounded.SouthWest
+            GuidanceCue.MOVE_DOWN_RIGHT -> Icons.Rounded.SouthEast
+            GuidanceCue.MOVE_CLOSER -> Icons.Rounded.ZoomIn
+            GuidanceCue.MOVE_BACK -> Icons.Rounded.ZoomOut
+            GuidanceCue.STRAIGHTEN_PHONE -> Icons.Rounded.ScreenRotation
+            GuidanceCue.CENTERED_HOLD, GuidanceCue.CENTERED_READY -> Icons.Rounded.CheckCircle
+            GuidanceCue.SEARCHING_FACE, GuidanceCue.SEARCHING_SUBJECT -> Icons.Rounded.Search
+        }
+    }
+
+    val repeatHint = stringResource(R.string.cd_repeat_cue)
+
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = containerColor,
+        border = BorderStroke(if (highContrast) 2.5.dp else 1.5.dp, borderColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = 560.dp)
+            .heightIn(min = 54.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(
+                onClickLabel = repeatHint,
+                onClick = if (uiState.isAutoCapturePaused) onResumeAutoCapture else onRepeatCue,
+            )
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+            }
+            .testTag("guidance_cue_banner"),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(34.dp)
+                    .background(borderColor.copy(alpha = 0.2f), CircleShape),
+            ) {
+                Icon(
+                    imageVector = cueIcon,
+                    contentDescription = null,
+                    tint = borderColor,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+
+            Text(
+                text = uiState.liveCueText,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+
+            if (uiState.isAutoCapturePaused) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primary,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text(
+                            text = stringResource(R.string.label_resume_auto),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun GuidedBottomControlDock(
+    uiState: GuidedCameraUiState,
+    onSelectMode: (FramingMode) -> Unit,
+    onCaptureClick: () -> Unit,
+    onFlipCamera: () -> Unit,
+    onToggleAutoCapture: () -> Unit,
+    onOpenGallery: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val highContrast = uiState.settings.highContrastOverlay
+    val isLocked = uiState.evaluation.status == GuidanceStatus.CENTERED ||
+        uiState.evaluation.status == GuidanceStatus.COUNTDOWN
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // Framing Mode Selector Pill Row
+        ModeSelectorRow(
+            selectedMode = uiState.framingMode,
+            highContrast = highContrast,
+            onSelectMode = onSelectMode,
+        )
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        // Main Shutter + Utility Dock
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 520.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Left: Session Gallery Thumbnail + Auto-Capture quick pill
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GalleryThumbnailButton(
+                    latestPhoto = uiState.recentPhotos.firstOrNull(),
+                    photoCount = uiState.recentPhotos.size,
+                    highContrast = highContrast,
+                    onClick = onOpenGallery,
+                )
+
+                AutoCapturePillButton(
+                    enabled = uiState.settings.autoCaptureEnabled,
+                    highContrast = highContrast,
+                    onClick = onToggleAutoCapture,
+                )
+            }
+
+            // Center: Giant Accessible Shutter Button
+            AccessibleShutterButton(
+                isLocked = isLocked,
+                isCapturing = uiState.isCapturing,
+                highContrast = highContrast,
+                onClick = onCaptureClick,
+            )
+
+            // Right: Flip Camera Button (balanced spacing)
+            Box(
+                modifier = Modifier.width(114.dp),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (highContrast) HighContrastBlack else ObsidianSurface.copy(alpha = 0.85f),
+                    border = BorderStroke(
+                        width = if (highContrast) 2.dp else 1.2.dp,
+                        color = if (highContrast) HighContrastYellow else Color.White.copy(alpha = 0.24f),
+                    ),
+                    modifier = Modifier.size(56.dp),
+                ) {
+                    IconButton(
+                        onClick = onFlipCamera,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("flip_camera_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Cameraswitch,
+                            contentDescription = stringResource(R.string.cd_flip_camera),
+                            tint = Color.White,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeSelectorRow(
+    selectedMode: FramingMode,
+    highContrast: Boolean,
+    onSelectMode: (FramingMode) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = if (highContrast) HighContrastBlack else Color(0xBF0E1420),
+        border = BorderStroke(
+            width = if (highContrast) 2.dp else 1.dp,
+            color = if (highContrast) HighContrastYellow else Color.White.copy(alpha = 0.16f),
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ModeChip(
+                label = stringResource(R.string.mode_auto),
+                icon = Icons.Rounded.AutoAwesome,
+                selected = selectedMode == FramingMode.AUTO,
+                highContrast = highContrast,
+                tag = "mode_auto_chip",
+                onClick = { onSelectMode(FramingMode.AUTO) },
+            )
+            ModeChip(
+                label = stringResource(R.string.mode_face),
+                icon = Icons.Rounded.Face,
+                selected = selectedMode == FramingMode.FACE,
+                highContrast = highContrast,
+                tag = "mode_face_chip",
+                onClick = { onSelectMode(FramingMode.FACE) },
+            )
+            ModeChip(
+                label = stringResource(R.string.mode_subject),
+                icon = Icons.Rounded.CenterFocusStrong,
+                selected = selectedMode == FramingMode.SUBJECT,
+                highContrast = highContrast,
+                tag = "mode_subject_chip",
+                onClick = { onSelectMode(FramingMode.SUBJECT) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ModeChip(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    highContrast: Boolean,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    val bgColor by animateColorAsState(
+        targetValue = when {
+            selected && highContrast -> HighContrastYellow
+            selected -> AmberGold
+            else -> Color.Transparent
+        },
+        animationSpec = tween(180),
+        label = "mode_chip_bg",
+    )
+    val contentColor = if (selected) ObsidianBlack else Color.White.copy(alpha = 0.88f)
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(50))
+            .background(bgColor)
+            .clickable(
+                role = Role.Tab,
+                onClick = onClick,
+            )
+            .padding(horizontal = 14.dp)
+            .testTag(tag),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                ),
+                color = contentColor,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccessibleShutterButton(
+    isLocked: Boolean,
+    isCapturing: Boolean,
+    highContrast: Boolean,
+    onClick: () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed || isCapturing) 0.90f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "shutter_scale",
+    )
+
+    val ringColor by animateColorAsState(
+        targetValue = when {
+            isLocked -> if (highContrast) HighContrastGreen else EmeraldLock
+            highContrast -> HighContrastYellow
+            else -> AmberGold
+        },
+        animationSpec = tween(220),
+        label = "shutter_ring",
+    )
+
+    val shutterCd = stringResource(R.string.cd_shutter_button)
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(82.dp)
+            .scale(scale)
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.45f))
+            .border(width = 4.dp, color = ringColor, shape = CircleShape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = ripple(bounded = true, color = Color.White),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .semantics { contentDescription = shutterCd }
+            .testTag("shutter_button"),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(CircleShape)
+                .background(if (isLocked) ringColor else Color.White)
+        )
+    }
+}
+
+@Composable
+private fun GalleryThumbnailButton(
+    latestPhoto: CapturedPhoto?,
+    photoCount: Int,
+    highContrast: Boolean,
+    onClick: () -> Unit,
+) {
+    val galleryCd = stringResource(R.string.cd_open_gallery)
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .background(if (highContrast) HighContrastBlack else ObsidianSurface.copy(alpha = 0.85f))
+            .border(
+                width = if (highContrast) 2.dp else 1.5.dp,
+                color = if (highContrast) HighContrastYellow else Color.White.copy(alpha = 0.28f),
+                shape = CircleShape,
+            )
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = galleryCd }
+            .testTag("gallery_thumbnail_button"),
+    ) {
+        if (latestPhoto != null) {
+            AsyncImage(
+                model = latestPhoto.uri,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (photoCount > 1) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.72f))
+                        .padding(vertical = 1.dp),
+                ) {
+                    Text(
+                        text = photoCount.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White,
+                    )
+                }
+            }
+        } else {
+            Icon(
+                imageVector = Icons.Rounded.PhotoLibrary,
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.85f),
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AutoCapturePillButton(
+    enabled: Boolean,
+    highContrast: Boolean,
+    onClick: () -> Unit,
+) {
+    val activeAccent = if (highContrast) HighContrastGreen else EmeraldLock
+    val bgColor = when {
+        enabled && highContrast -> HighContrastGreen
+        enabled -> EmeraldLock.copy(alpha = 0.24f)
+        highContrast -> HighContrastBlack
+        else -> ObsidianSurface.copy(alpha = 0.82f)
+    }
+    val borderColor = if (enabled) activeAccent else Color.White.copy(alpha = 0.22f)
+    val contentTint = when {
+        enabled && highContrast -> HighContrastBlack
+        enabled -> activeAccent
+        else -> Color.White.copy(alpha = 0.76f)
+    }
+
+    Surface(
+        shape = CircleShape,
+        color = bgColor,
+        border = BorderStroke(if (highContrast) 2.dp else 1.2.dp, borderColor),
+        modifier = Modifier.size(48.dp),
+    ) {
+        IconButton(
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("auto_capture_toggle_button"),
+        ) {
+            Icon(
+                imageVector = if (enabled) Icons.Rounded.Timer else Icons.Rounded.TimerOff,
+                contentDescription = stringResource(R.string.cd_auto_capture_toggle),
+                tint = contentTint,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}

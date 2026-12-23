@@ -1,0 +1,6 @@
+{
+  "name": "Guided Frame",
+  "description": "Accessible guided camera framing with real-time face and subject detection, spoken directional cues, haptic feedback, and auto-capture for any Android device.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

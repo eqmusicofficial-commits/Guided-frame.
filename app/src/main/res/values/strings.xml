@@ -1,0 +1,117 @@
+<resources>
+    <string name="app_name">Guided Frame</string>
+
+    <!-- Permission / Onboarding -->
+    <string name="onboarding_badge">UNIVERSAL ACCESSIBLE CAMERA</string>
+    <string name="onboarding_title">Frame every shot with voice &amp; touch</string>
+    <string name="onboarding_subtitle">Real-time face and subject framing with spoken directional cues, tactile haptics, and hands-free auto-capture—built for any Android device.</string>
+    <string name="onboarding_feature_voice_title">Live Spoken Directions</string>
+    <string name="onboarding_feature_voice_desc">Clear voice cues guide you left, right, up, down, or closer until centered.</string>
+    <string name="onboarding_feature_haptic_title">Tactile Haptic Lock-On</string>
+    <string name="onboarding_feature_haptic_desc">Distinct vibration pulses confirm alignment and count down before capture.</string>
+    <string name="onboarding_feature_handsfree_title">Hands-Free &amp; Volume Shutter</string>
+    <string name="onboarding_feature_handsfree_desc">Auto-captures when centered, or press either Volume button anytime.</string>
+    <string name="onboarding_grant_camera">Enable Camera</string>
+    <string name="onboarding_open_settings">Open App Settings</string>
+    <string name="onboarding_denied_message">Camera access is needed for live framing guidance. Enable it in Settings to get started.</string>
+    <string name="onboarding_hero_cd">Illustration of a smartphone viewfinder framing a portrait with glowing gold alignment corners and voice guidance rings</string>
+
+    <!-- Modes -->
+    <string name="mode_auto">Auto</string>
+    <string name="mode_face">Face</string>
+    <string name="mode_subject">Subject</string>
+
+    <!-- Guidance Cues -->
+    <string name="cue_searching_face">No face in view. Slowly pan camera.</string>
+    <string name="cue_searching_subject">No subject found. Point camera at your subject.</string>
+    <string name="cue_move_left">Move phone left</string>
+    <string name="cue_move_right">Move phone right</string>
+    <string name="cue_move_up">Move phone up</string>
+    <string name="cue_move_down">Move phone down</string>
+    <string name="cue_move_up_left">Move phone up and left</string>
+    <string name="cue_move_up_right">Move phone up and right</string>
+    <string name="cue_move_down_left">Move phone down and left</string>
+    <string name="cue_move_down_right">Move phone down and right</string>
+    <string name="cue_move_closer">Move closer</string>
+    <string name="cue_move_back">Move slightly back</string>
+    <string name="cue_straighten">Level your phone</string>
+    <string name="cue_centered_hold">Centered. Hold still.</string>
+    <string name="cue_centered_ready">Centered. Tap shutter or press volume to capture.</string>
+    <string name="cue_group_centered">%1$d faces centered. Hold still.</string>
+    <string name="cue_group_ready">%1$d faces centered. Ready to capture.</string>
+    <string name="cue_countdown_taking">Taking photo in %1$d</string>
+    <string name="cue_captured">Photo saved</string>
+    <string name="cue_paused_after_capture">Photo saved. Reposition or tap to resume auto-capture.</string>
+    <string name="cue_low_light_badge">Low light</string>
+    <string name="cue_camera_error">Camera unavailable on this device</string>
+
+    <!-- Controls & Content Descriptions -->
+    <string name="cd_shutter_button">Take photo</string>
+    <string name="cd_flip_camera">Switch between front and rear camera</string>
+    <string name="cd_flash_mode">Cycle flash mode</string>
+    <string name="cd_voice_toggle">Toggle voice guidance</string>
+    <string name="cd_auto_capture_toggle">Toggle auto-capture when centered</string>
+    <string name="cd_open_settings">Open Guided Frame settings</string>
+    <string name="cd_open_guide">Open accessibility tips and controls guide</string>
+    <string name="cd_open_gallery">Review captured photos</string>
+    <string name="cd_close_sheet">Close</string>
+    <string name="cd_share_photo">Share photo</string>
+    <string name="cd_delete_photo">Delete photo</string>
+    <string name="cd_repeat_cue">Repeat current framing cue</string>
+
+    <!-- Status Chips -->
+    <string name="label_front_camera">Front</string>
+    <string name="label_rear_camera">Rear</string>
+    <string name="label_auto_capture_on">Auto On</string>
+    <string name="label_auto_capture_off">Manual</string>
+    <string name="label_flash_off">Flash Off</string>
+    <string name="label_flash_on">Flash On</string>
+    <string name="label_flash_auto">Flash Auto</string>
+    <string name="label_resume_auto">Ready</string>
+
+    <!-- Settings Sheet -->
+    <string name="settings_title">Guided Frame Settings</string>
+    <string name="settings_subtitle">Customize audio, haptics, and framing behavior</string>
+    <string name="settings_auto_capture">Auto-Capture When Centered</string>
+    <string name="settings_auto_capture_desc">Automatically counts down and snaps once aligned</string>
+    <string name="settings_countdown">Countdown Timer</string>
+    <string name="settings_countdown_instant">Instant</string>
+    <string name="settings_countdown_3s">3 sec</string>
+    <string name="settings_countdown_5s">5 sec</string>
+    <string name="settings_voice">Spoken Voice Guidance</string>
+    <string name="settings_voice_desc">Announces framing directions and countdown aloud</string>
+    <string name="settings_speech_rate">Voice Speed</string>
+    <string name="settings_speed_slow">Slow</string>
+    <string name="settings_speed_normal">Normal</string>
+    <string name="settings_speed_fast">Fast</string>
+    <string name="settings_haptics">Haptic Vibration Cues</string>
+    <string name="settings_haptics_desc">Pulses when aligned and ticks during countdown</string>
+    <string name="settings_tones">Audio Alignment Chimes</string>
+    <string name="settings_tones_desc">Plays subtle lock-on and countdown tones</string>
+    <string name="settings_high_contrast">High-Contrast Overlay</string>
+    <string name="settings_high_contrast_desc">Bold vivid yellow and neon green brackets for low vision</string>
+    <string name="settings_horizon">Horizon Level Check</string>
+    <string name="settings_horizon_desc">Alerts when phone is tilted beyond 12 degrees</string>
+    <string name="settings_mirror_front">Mirror Front Captures</string>
+    <string name="settings_mirror_front_desc">Save selfies matching the mirrored preview</string>
+
+    <!-- Review Sheet -->
+    <string name="review_title">Session Captures</string>
+    <string name="review_empty_title">No photos captured yet</string>
+    <string name="review_empty_desc">Center a face or subject to auto-capture, or tap the shutter button.</string>
+    <string name="review_share">Share</string>
+    <string name="review_delete">Delete</string>
+    <string name="review_saved_badge">Saved to Photos</string>
+
+    <!-- Quick Guide Sheet -->
+    <string name="guide_title">How Guided Frame Works</string>
+    <string name="guide_step_1_title">1. Pick Face, Subject, or Auto</string>
+    <string name="guide_step_1_desc">Face mode tracks single or group portraits. Subject mode centers pets, food, or everyday objects. Auto adapts seamlessly.</string>
+    <string name="guide_step_2_title">2. Follow Voice &amp; Tactile Cues</string>
+    <string name="guide_step_2_desc">Move your phone in the spoken direction. Brackets glow emerald green and vibrate twice when perfectly framed.</string>
+    <string name="guide_step_3_title">3. Hands-Free or Volume Keys</string>
+    <string name="guide_step_3_desc">Hold steady for auto-capture, tap the bottom shutter, or press either physical Volume key anytime.</string>
+    <string name="guide_step_4_title">4. Tap the Cue Banner to Repeat</string>
+    <string name="guide_step_4_desc">Tap the top guidance banner whenever you want the current direction spoken aloud immediately.</string>
+    <string name="guide_done">Got It</string>
+</resources>
