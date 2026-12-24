@@ -10,6 +10,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
 import com.example.model.GuidanceCue
+import com.example.model.LightingStatus
 import com.example.model.SpeechRateOption
 import java.util.Locale
 
@@ -41,6 +42,8 @@ class GuidedFeedbackEngine(context: Context) : TextToSpeech.OnInitListener {
     private var lastSpokenCue: GuidanceCue? = null
     private var lastCueSpokenAtMs: Long = 0L
     private var lastDirectionHapticAtMs: Long = 0L
+    private var lastSpokenLightingStatus: LightingStatus? = null
+    private var lastLightingSpokenAtMs: Long = 0L
 
     init {
         textToSpeech = TextToSpeech(appContext, this)
@@ -96,6 +99,32 @@ class GuidedFeedbackEngine(context: Context) : TextToSpeech.OnInitListener {
         textToSpeech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "priority_${SystemClock.elapsedRealtime()}")
     }
 
+    fun speakLightingCue(
+        status: LightingStatus,
+        spokenText: String,
+        voiceEnabled: Boolean,
+        forceImmediate: Boolean = false,
+    ) {
+        if (!voiceEnabled || !isTtsReady || spokenText.isBlank()) return
+        val now = SystemClock.elapsedRealtime()
+        if (forceImmediate) {
+            lastSpokenLightingStatus = status
+            lastLightingSpokenAtMs = now
+            textToSpeech?.speak(spokenText, TextToSpeech.QUEUE_FLUSH, null, "lighting_now_${status.name}")
+            return
+        }
+
+        // Don't interrupt an active framing cue spoken within the last 1.6s
+        if (now - lastCueSpokenAtMs < 1600L) return
+
+        val cooldownMs = if (status == lastSpokenLightingStatus) 11_000L else 4_500L
+        if (now - lastLightingSpokenAtMs >= cooldownMs) {
+            lastSpokenLightingStatus = status
+            lastLightingSpokenAtMs = now
+            textToSpeech?.speak(spokenText, TextToSpeech.QUEUE_ADD, null, "lighting_${status.name}")
+        }
+    }
+
     fun playDirectionalNudge(hapticsEnabled: Boolean) {
         if (!hapticsEnabled) return
         val now = SystemClock.elapsedRealtime()
@@ -140,6 +169,32 @@ class GuidedFeedbackEngine(context: Context) : TextToSpeech.OnInitListener {
             runCatching { toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP2, 160) }
         }
         announcePriority(spokenMessage, voiceEnabled)
+    }
+
+    fun playRecordingStartCue(
+        spokenMessage: String,
+        voiceEnabled: Boolean,
+        hapticsEnabled: Boolean,
+        tonesEnabled: Boolean,
+    ) {
+        if (hapticsEnabled) {
+            vibratePattern(
+                timings = longArrayOf(0, 45, 50, 75),
+                amplitudes = intArrayOf(0, 190, 0, 240),
+            )
+        }
+        if (tonesEnabled) {
+            runCatching { toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 110) }
+        }
+        if (voiceEnabled) {
+            announcePriority(spokenMessage, true)
+        }
+    }
+
+    fun playRecordingPauseToggleCue(hapticsEnabled: Boolean) {
+        if (hapticsEnabled) {
+            vibrateOneShot(durationMs = 35L, amplitude = 150)
+        }
     }
 
     fun stopSpeaking() {

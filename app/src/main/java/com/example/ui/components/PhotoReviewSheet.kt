@@ -1,6 +1,9 @@
 package com.example.ui.components
 
+import android.graphics.Bitmap
+import android.widget.VideoView
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,13 +22,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,19 +47,31 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.camera.VideoCaptureHelper
 import com.example.model.CapturedPhoto
+import com.example.model.MediaType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -137,7 +156,7 @@ fun PhotoReviewSheet(
                     }
                 }
             } else {
-                // Featured Photo Preview
+                // Featured Photo or Video Preview
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -145,12 +164,21 @@ fun PhotoReviewSheet(
                         .clip(RoundedCornerShape(20.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 ) {
-                    AsyncImage(
-                        model = activePhoto.uri,
-                        contentDescription = activePhoto.framingSummary,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    if (activePhoto.mediaType == MediaType.VIDEO) {
+                        VideoPreviewPlayer(
+                            capture = activePhoto,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        AsyncImage(
+                            model = activePhoto.uri,
+                            contentDescription = activePhoto.framingSummary,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+
+                    // Saved badge
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f),
@@ -170,9 +198,43 @@ fun PhotoReviewSheet(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = stringResource(R.string.review_saved_badge),
+                                text = stringResource(
+                                    if (activePhoto.mediaType == MediaType.VIDEO) {
+                                        R.string.review_saved_video_badge
+                                    } else {
+                                        R.string.review_saved_badge
+                                    }
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                             )
+                        }
+                    }
+
+                    if (activePhoto.mediaType == MediaType.VIDEO) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = Color.Black.copy(alpha = 0.72f),
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(12.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Videocam,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = VideoCaptureHelper.formatDuration(activePhoto.durationMs),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Color.White,
+                                )
+                            }
                         }
                     }
                 }
@@ -226,7 +288,7 @@ fun PhotoReviewSheet(
                     }
                 }
 
-                // Filmstrip switcher if multiple session photos exist
+                // Filmstrip switcher if multiple session captures exist
                 if (photos.size > 1) {
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -249,16 +311,145 @@ fun PhotoReviewSheet(
                                     .clip(RoundedCornerShape(12.dp))
                                     .clickable { selectedPhotoId = item.id },
                             ) {
-                                AsyncImage(
-                                    model = item.uri,
-                                    contentDescription = item.framingSummary,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
+                                Box(modifier = Modifier.fillMaxSize()) {
+                                    CaptureThumbnailImage(
+                                        capture = item,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                    if (item.mediaType == MediaType.VIDEO) {
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .padding(4.dp)
+                                                .size(20.dp)
+                                                .background(Color.Black.copy(alpha = 0.72f), CircleShape),
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Videocam,
+                                                contentDescription = null,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(12.dp),
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VideoPreviewPlayer(
+    capture: CapturedPhoto,
+    modifier: Modifier = Modifier,
+) {
+    var isPlaying by remember(capture.id) { mutableStateOf(false) }
+    var videoViewRef by remember(capture.id) { mutableStateOf<VideoView?>(null) }
+    val playCd = stringResource(R.string.cd_play_video)
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.background(Color.Black),
+    ) {
+        if (isPlaying) {
+            AndroidView(
+                factory = { ctx ->
+                    VideoView(ctx).apply {
+                        setVideoURI(capture.uri)
+                        setOnPreparedListener { mp ->
+                            mp.isLooping = true
+                            start()
+                        }
+                        setOnErrorListener { _, _, _ ->
+                            isPlaying = false
+                            true
+                        }
+                        videoViewRef = this
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            CaptureThumbnailImage(
+                capture = capture,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // Play/Pause floating control
+        Surface(
+            shape = CircleShape,
+            color = Color.Black.copy(alpha = 0.65f),
+            border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.8f)),
+            modifier = Modifier
+                .size(60.dp)
+                .clip(CircleShape)
+                .clickable(role = Role.Button) {
+                    if (isPlaying) {
+                        videoViewRef?.pause()
+                        isPlaying = false
+                    } else {
+                        isPlaying = true
+                    }
+                }
+                .semantics { contentDescription = playCd }
+                .testTag("video_play_pause_button"),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CaptureThumbnailImage(
+    capture: CapturedPhoto,
+    modifier: Modifier = Modifier,
+) {
+    if (capture.mediaType == MediaType.PHOTO) {
+        AsyncImage(
+            model = capture.uri,
+            contentDescription = capture.framingSummary,
+            contentScale = ContentScale.Crop,
+            modifier = modifier,
+        )
+    } else {
+        val context = LocalContext.current
+        val bitmap by produceState<Bitmap?>(initialValue = null, key1 = capture.uri) {
+            value = withContext(Dispatchers.IO) {
+                VideoCaptureHelper.loadVideoThumbnail(context, capture.uri)
+            }
+        }
+        val frame = bitmap
+        if (frame != null) {
+            Image(
+                bitmap = frame.asImageBitmap(),
+                contentDescription = capture.framingSummary,
+                contentScale = ContentScale.Crop,
+                modifier = modifier,
+            )
+        } else {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Videocam,
+                    contentDescription = capture.framingSummary,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp),
+                )
             }
         }
     }

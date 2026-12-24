@@ -20,6 +20,8 @@
     <string name="mode_auto">Auto</string>
     <string name="mode_face">Face</string>
     <string name="mode_subject">Subject</string>
+    <string name="capture_mode_photo">Photo</string>
+    <string name="capture_mode_video">Video</string>
 
     <!-- Guidance Cues -->
     <string name="cue_searching_face">No face in view. Slowly pan camera.</string>
@@ -40,24 +42,53 @@
     <string name="cue_group_centered">%1$d faces centered. Hold still.</string>
     <string name="cue_group_ready">%1$d faces centered. Ready to capture.</string>
     <string name="cue_countdown_taking">Taking photo in %1$d</string>
+    <string name="cue_countdown_recording">Starting video in %1$d</string>
     <string name="cue_captured">Photo saved</string>
+    <string name="cue_video_started">Recording started</string>
+    <string name="cue_video_paused">Recording paused</string>
+    <string name="cue_video_resumed">Recording resumed</string>
+    <string name="cue_video_saved">Video saved</string>
+    <string name="cue_video_saved_duration">Video saved, %1$s</string>
+    <string name="cue_video_centered_hold">Centered. Hold still to record.</string>
+    <string name="cue_video_centered_ready">Centered. Tap record or press volume to start.</string>
+    <string name="cue_video_group_centered">%1$d faces centered. Hold still to record.</string>
+    <string name="cue_video_group_ready">%1$d faces centered. Ready to record.</string>
+    <string name="cue_recording_centered">Recording • Centered</string>
+    <string name="cue_recording_group_centered">Recording • %1$d faces centered</string>
+    <string name="cue_recording_adjusting">Recording • %1$s</string>
+    <string name="cue_recording_paused_banner">Recording paused • Tap resume or stop</string>
     <string name="cue_paused_after_capture">Photo saved. Reposition or tap to resume auto-capture.</string>
+    <string name="cue_paused_after_video">Video saved. Reposition or tap to resume auto-record.</string>
     <string name="cue_low_light_badge">Low light</string>
     <string name="cue_camera_error">Camera unavailable on this device</string>
+    <string name="cue_video_error">Unable to start video recording on this device</string>
 
     <!-- Controls & Content Descriptions -->
     <string name="cd_shutter_button">Take photo</string>
+    <string name="cd_record_start">Start video recording</string>
+    <string name="cd_record_stop">Stop video recording</string>
+    <string name="cd_record_pause">Pause video recording</string>
+    <string name="cd_record_resume">Resume video recording</string>
     <string name="cd_flip_camera">Switch between front and rear camera</string>
     <string name="cd_flash_mode">Cycle flash mode</string>
+    <string name="cd_torch_toggle">Toggle video torch light</string>
+    <string name="cd_mic_toggle">Toggle video microphone audio</string>
     <string name="cd_voice_toggle">Toggle voice guidance</string>
     <string name="cd_auto_capture_toggle">Toggle auto-capture when centered</string>
+    <string name="cd_auto_record_toggle">Toggle auto-record when centered</string>
     <string name="cd_open_settings">Open Guided Frame settings</string>
     <string name="cd_open_guide">Open accessibility tips and controls guide</string>
-    <string name="cd_open_gallery">Review captured photos</string>
+    <string name="cd_open_gallery">Review captured photos and videos</string>
     <string name="cd_close_sheet">Close</string>
-    <string name="cd_share_photo">Share photo</string>
-    <string name="cd_delete_photo">Delete photo</string>
+    <string name="cd_share_photo">Share capture</string>
+    <string name="cd_delete_photo">Delete capture</string>
+    <string name="cd_play_video">Play or pause video</string>
     <string name="cd_repeat_cue">Repeat current framing cue</string>
+    <string name="cd_zoom_slider">Camera zoom level</string>
+    <string name="cd_zoom_in">Zoom in</string>
+    <string name="cd_zoom_out">Zoom out</string>
+    <string name="cd_zoom_reset">Reset zoom to 1x</string>
+    <string name="label_zoom_level">Zoom %1$s</string>
 
     <!-- Status Chips -->
     <string name="label_front_camera">Front</string>
@@ -67,19 +98,60 @@
     <string name="label_flash_off">Flash Off</string>
     <string name="label_flash_on">Flash On</string>
     <string name="label_flash_auto">Flash Auto</string>
+    <string name="label_torch_on">Torch On</string>
+    <string name="label_torch_off">Torch Off</string>
+    <string name="label_mic_on">Audio On</string>
+    <string name="label_mic_off">Audio Muted</string>
+    <string name="label_rec_badge">REC</string>
+    <string name="label_paused_badge">PAUSED</string>
     <string name="label_resume_auto">Ready</string>
+    <string name="label_night_mode">Night Mode</string>
+    <string name="label_night_mode_on">Night mode on</string>
+    <string name="label_night_mode_off">Night mode off</string>
+    <string name="cd_night_mode_toggle">Toggle Night Mode for low-light photos and videos</string>
+    <string name="settings_night_mode">Night Mode</string>
+    <string name="settings_night_mode_desc">Boosts low-light exposure, noise reduction, and sensor brightness for photos and videos</string>
+
+    <!-- Lighting Guidance -->
+    <string name="settings_lighting_guidance">Live Lighting Guidance</string>
+    <string name="settings_lighting_guidance_desc">Detects low light, backlighting, glare, and uneven shadows in Photo, Video, and Night Mode</string>
+    <string name="cd_lighting_pill">Lighting status: %1$s. Tap to hear lighting tip.</string>
+    <string name="lighting_badge_good">Good Light</string>
+    <string name="lighting_badge_night_good">Night Balanced</string>
+    <string name="lighting_badge_dim">Dim Light</string>
+    <string name="lighting_badge_too_dark">Too Dark</string>
+    <string name="lighting_badge_backlit">Backlit</string>
+    <string name="lighting_badge_side_shadow">Side Shadow</string>
+    <string name="lighting_badge_overexposed">Too Bright</string>
+    <string name="lighting_tip_good">Lighting looks balanced.</string>
+    <string name="lighting_tip_night_good">Night Mode lighting is balanced. Hold steady.</string>
+    <string name="lighting_tip_too_dark_photo">Too dark — turn on Night Mode or move toward light.</string>
+    <string name="lighting_tip_too_dark_video">Too dark for video — turn on Night Mode or Torch.</string>
+    <string name="lighting_tip_too_dark_night">Very dark even in Night Mode — move closer to a light source.</string>
+    <string name="lighting_tip_too_dark_night_torch">Very dark — turn on Torch or move near light.</string>
+    <string name="lighting_tip_dim_standard">Dim lighting — turn on Night Mode or face a light source.</string>
+    <string name="lighting_tip_dim_night">Low light — hold extra steady in Night Mode.</string>
+    <string name="lighting_tip_backlit">Backlit — turn to face the light or move from bright background.</string>
+    <string name="lighting_tip_side_left">Uneven light — turn slightly left toward the light.</string>
+    <string name="lighting_tip_side_right">Uneven light — turn slightly right toward the light.</string>
+    <string name="lighting_tip_overexposed_standard">Too bright — step out of direct glare or tilt down slightly.</string>
+    <string name="lighting_tip_overexposed_night">Too bright for Night Mode — turn off Night Mode.</string>
 
     <!-- Settings Sheet -->
     <string name="settings_title">Guided Frame Settings</string>
     <string name="settings_subtitle">Customize audio, haptics, and framing behavior</string>
     <string name="settings_auto_capture">Auto-Capture When Centered</string>
-    <string name="settings_auto_capture_desc">Automatically counts down and snaps once aligned</string>
+    <string name="settings_auto_capture_desc">Counts down to snap a photo or start recording once aligned</string>
     <string name="settings_countdown">Countdown Timer</string>
     <string name="settings_countdown_instant">Instant</string>
     <string name="settings_countdown_3s">3 sec</string>
     <string name="settings_countdown_5s">5 sec</string>
     <string name="settings_voice">Spoken Voice Guidance</string>
     <string name="settings_voice_desc">Announces framing directions and countdown aloud</string>
+    <string name="settings_video_voice">Speak Cues While Recording</string>
+    <string name="settings_video_voice_desc">Keep voice guidance active during video recording (off keeps audio clean while haptics continue)</string>
+    <string name="settings_video_audio">Record Video Audio</string>
+    <string name="settings_video_audio_desc">Capture microphone sound when recording videos</string>
     <string name="settings_speech_rate">Voice Speed</string>
     <string name="settings_speed_slow">Slow</string>
     <string name="settings_speed_normal">Normal</string>
@@ -97,11 +169,12 @@
 
     <!-- Review Sheet -->
     <string name="review_title">Session Captures</string>
-    <string name="review_empty_title">No photos captured yet</string>
-    <string name="review_empty_desc">Center a face or subject to auto-capture, or tap the shutter button.</string>
+    <string name="review_empty_title">No captures yet</string>
+    <string name="review_empty_desc">Center a face or subject to auto-capture a photo or start a guided video.</string>
     <string name="review_share">Share</string>
     <string name="review_delete">Delete</string>
     <string name="review_saved_badge">Saved to Photos</string>
+    <string name="review_saved_video_badge">Saved to Videos</string>
 
     <!-- Quick Guide Sheet -->
     <string name="guide_title">How Guided Frame Works</string>
@@ -109,9 +182,30 @@
     <string name="guide_step_1_desc">Face mode tracks single or group portraits. Subject mode centers pets, food, or everyday objects. Auto adapts seamlessly.</string>
     <string name="guide_step_2_title">2. Follow Voice &amp; Tactile Cues</string>
     <string name="guide_step_2_desc">Move your phone in the spoken direction. Brackets glow emerald green and vibrate twice when perfectly framed.</string>
-    <string name="guide_step_3_title">3. Hands-Free or Volume Keys</string>
-    <string name="guide_step_3_desc">Hold steady for auto-capture, tap the bottom shutter, or press either physical Volume key anytime.</string>
+    <string name="guide_step_3_title">3. Guided Photo &amp; Video Modes</string>
+    <string name="guide_step_3_desc">Switch between Photo and Video at the bottom. In Video mode, auto-record starts hands-free and live visual + haptic framing continues while filming.</string>
     <string name="guide_step_4_title">4. Tap the Cue Banner to Repeat</string>
-    <string name="guide_step_4_desc">Tap the top guidance banner whenever you want the current direction spoken aloud immediately.</string>
+    <string name="guide_step_4_desc">Tap the top guidance banner whenever you want the current direction spoken aloud immediately, or press either Volume key to capture or stop.</string>
     <string name="guide_done">Got It</string>
+
+    <!-- GitHub Updates -->
+    <string name="settings_updates_section">App Updates (GitHub)</string>
+    <string name="settings_current_version">Current version: %1$s</string>
+    <string name="settings_auto_updates">Auto-Check GitHub Releases</string>
+    <string name="settings_auto_updates_desc">Automatically check for new releases when opening the app</string>
+    <string name="settings_github_repo_label">GitHub Repository (owner/repo)</string>
+    <string name="settings_github_repo_placeholder">username/guided-frame</string>
+    <string name="settings_github_repo_invalid">Enter a valid repository like owner/repo</string>
+    <string name="settings_check_updates">Check Now</string>
+    <string name="settings_checking_updates">Checking GitHub…</string>
+    <string name="updates_status_up_to_date">You are on the latest version (%1$s)</string>
+    <string name="updates_status_available">Update available: %1$s</string>
+    <string name="updates_status_not_configured">Add your GitHub repository above to check for updates.</string>
+    <string name="updates_banner_available">Update %1$s available • Tap to view</string>
+    <string name="updates_dialog_title">New Update Available</string>
+    <string name="updates_dialog_version_compare">Installed: %1$s  →  Latest: %2$s</string>
+    <string name="updates_dialog_no_notes">A new release is available on GitHub.</string>
+    <string name="updates_open_github">Open Release on GitHub</string>
+    <string name="updates_later">Later</string>
+    <string name="cd_update_available">App update %1$s available. Tap to view release on GitHub.</string>
 </resources>

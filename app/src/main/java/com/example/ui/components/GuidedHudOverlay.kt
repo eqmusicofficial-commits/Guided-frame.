@@ -66,6 +66,8 @@ fun GuidedHudOverlay(
     highContrast: Boolean,
     showHorizonLevel: Boolean,
     showShutterFlash: Boolean,
+    isRecording: Boolean = false,
+    isRecordingPaused: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val accentSearch = if (highContrast) HighContrastYellow else AmberGold
@@ -144,6 +146,22 @@ fun GuidedHudOverlay(
                 size = Size(size.width, size.height * 0.32f),
             )
 
+            // Peripheral recording indicator border so live recording is unmistakable
+            if (isRecording) {
+                val recStroke = if (highContrast) 6.dp.toPx() else 3.5.dp.toPx()
+                val recColor = if (isRecordingPaused) {
+                    (if (highContrast) HighContrastYellow else AmberGold).copy(alpha = 0.75f)
+                } else {
+                    AlertCoral.copy(alpha = 0.45f + 0.45f * arrowPulse)
+                }
+                drawRect(
+                    color = recColor,
+                    topLeft = Offset(recStroke / 2f, recStroke / 2f),
+                    size = Size(size.width - recStroke, size.height - recStroke),
+                    style = Stroke(width = recStroke),
+                )
+            }
+
             // Draw detected face / subject tracking frames
             val boxStrokeWidth = if (highContrast) 4.dp.toPx() else 2.5.dp.toPx()
             evaluation.targets.forEach { target ->
@@ -218,7 +236,7 @@ fun GuidedHudOverlay(
                 center = center,
                 style = Stroke(width = 2.dp.toPx()),
             )
-            if (animatedProgress > 0.01f) {
+            if (!isRecording && animatedProgress > 0.01f) {
                 drawArc(
                     color = accentLock,
                     startAngle = -90f,

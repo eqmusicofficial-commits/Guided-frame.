@@ -4,6 +4,16 @@ import android.net.Uri
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 
+enum class CaptureMode {
+    PHOTO,
+    VIDEO,
+}
+
+enum class MediaType {
+    PHOTO,
+    VIDEO,
+}
+
 enum class FramingMode {
     AUTO,
     FACE,
@@ -85,11 +95,47 @@ data class NormalizedBox(
     val height: Float get() = (bottom - top).coerceAtLeast(0f)
 }
 
+data class LightingMetrics(
+    val overallLuma: Float = 128f,
+    val subjectLuma: Float = 128f,
+    val backgroundLuma: Float = 128f,
+    val leftSubjectLuma: Float = 128f,
+    val rightSubjectLuma: Float = 128f,
+    val clippedHighlightRatio: Float = 0f,
+    val hasSubjectBox: Boolean = false,
+)
+
+enum class LightingStatus {
+    GOOD,
+    DIM,
+    TOO_DARK,
+    BACKLIT,
+    HARSH_SIDE_LIGHT_LEFT,
+    HARSH_SIDE_LIGHT_RIGHT,
+    OVEREXPOSED,
+}
+
+data class LightingGuidance(
+    val status: LightingStatus = LightingStatus.GOOD,
+    val badgeLabel: String = "",
+    val tipMessage: String = "",
+    val shouldSuggestNightModeOn: Boolean = false,
+    val shouldSuggestNightModeOff: Boolean = false,
+    val subjectLuma: Float = 128f,
+)
+
 data class FrameAnalysisResult(
     val targets: List<NormalizedBox>,
     val isFaceDetection: Boolean,
     val averageLuma: Float,
     val timestampMs: Long,
+    val lightingMetrics: LightingMetrics = LightingMetrics(
+        overallLuma = averageLuma,
+        subjectLuma = averageLuma,
+        backgroundLuma = averageLuma,
+        leftSubjectLuma = averageLuma,
+        rightSubjectLuma = averageLuma,
+    ),
 )
 
 data class GuidanceEvaluation(
@@ -109,13 +155,41 @@ data class GuidedSettings(
     val autoCaptureEnabled: Boolean = true,
     val countdownDuration: CountdownDuration = CountdownDuration.THREE_SECONDS,
     val voiceGuidanceEnabled: Boolean = true,
+    val videoVoiceDuringRecording: Boolean = false,
+    val recordAudioEnabled: Boolean = true,
     val speechRate: SpeechRateOption = SpeechRateOption.NORMAL,
     val hapticsEnabled: Boolean = true,
     val audioTonesEnabled: Boolean = true,
     val highContrastOverlay: Boolean = false,
     val horizonLevelCheck: Boolean = true,
     val mirrorFrontCaptures: Boolean = true,
+    val nightModeEnabled: Boolean = false,
+    val lightingGuidanceEnabled: Boolean = true,
+    val autoCheckUpdates: Boolean = true,
+    val githubRepository: String = "",
+    val dismissedUpdateTag: String = "",
 )
+
+data class GitHubRelease(
+    val tagName: String,
+    val title: String,
+    val releaseNotes: String,
+    val htmlUrl: String,
+    val publishedAt: String,
+    val apkAssetName: String? = null,
+)
+
+sealed interface UpdateCheckState {
+    data object Idle : UpdateCheckState
+    data object Checking : UpdateCheckState
+    data object NotConfigured : UpdateCheckState
+    data class UpToDate(val currentVersion: String) : UpdateCheckState
+    data class UpdateAvailable(
+        val release: GitHubRelease,
+        val currentVersion: String,
+    ) : UpdateCheckState
+    data class Error(val message: String) : UpdateCheckState
+}
 
 data class CapturedPhoto(
     val id: String,
@@ -123,21 +197,51 @@ data class CapturedPhoto(
     val timestampMs: Long,
     val framingSummary: String,
     val isFrontCamera: Boolean,
+    val mediaType: MediaType = MediaType.PHOTO,
+    val durationMs: Long = 0L,
 )
 
+sealed interface VideoCommand {
+    data object StartRecording : VideoCommand
+    data object StopRecording : VideoCommand
+    data object PauseRecording : VideoCommand
+    data object ResumeRecording : VideoCommand
+}
+
 data class GuidedCameraUiState(
+    val captureMode: CaptureMode = CaptureMode.PHOTO,
     val lensFacing: Int = CameraSelector.LENS_FACING_FRONT,
     val framingMode: FramingMode = FramingMode.AUTO,
     val flashOption: FlashOption = FlashOption.OFF,
+    val torchEnabled: Boolean = false,
+    val hasFlashUnit: Boolean = false,
+    val hasAudioPermission: Boolean = false,
+    val zoomRatio: Float = 1f,
+    val minZoomRatio: Float = 1f,
+    val maxZoomRatio: Float = 1f,
     val settings: GuidedSettings = GuidedSettings(),
     val evaluation: GuidanceEvaluation = GuidanceEvaluation(),
+    val lightingGuidance: LightingGuidance = LightingGuidance(),
     val tiltDegrees: Float = 0f,
     val stabilityProgress: Float = 0f, // 0f..1f lock-on before countdown
     val countdownRemaining: Int? = null, // 3, 2, 1
     val isAutoCapturePaused: Boolean = false,
     val isCapturing: Boolean = false,
+    val isRecording: Boolean = false,
+    val isRecordingPaused: Boolean = false,
+    val recordingDurationMs: Long = 0L,
     val showShutterFlash: Boolean = false,
     val liveCueText: String = "",
     val recentPhotos: List<CapturedPhoto> = emptyList(),
     val cameraErrorMessage: String? = null,
-)
+    val updateState: UpdateCheckState = UpdateCheckState.Idle,
+) {
+    val isZoomSupported: Boolean
+        get() = maxZoomRatio > minZoomRatio + 0.05f
+
+    val availableReleaseForBanner: GitHubRelease?
+        get() {
+            val available = updateState as? UpdateCheckState.UpdateAvailable ?: return null
+            return if (available.release.tagName == settings.dismissedUpdateTag) null else available.release
+        }
+}

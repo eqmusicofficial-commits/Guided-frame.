@@ -3,4 +3,7 @@
     <external-files-path
         name="guided_pictures"
         path="Pictures/" />
+    <external-files-path
+        name="guided_movies"
+        path="Movies/" />
 </paths>

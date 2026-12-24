@@ -17,8 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -91,7 +91,7 @@ fun QuickGuideSheet(
                 description = stringResource(R.string.guide_step_2_desc),
             )
             GuideStepCard(
-                icon = Icons.Rounded.TouchApp,
+                icon = Icons.Rounded.Videocam,
                 title = stringResource(R.string.guide_step_3_title),
                 description = stringResource(R.string.guide_step_3_desc),
             )

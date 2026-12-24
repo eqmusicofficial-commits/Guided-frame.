@@ -11,24 +11,36 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Flip
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -38,26 +50,36 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.model.CountdownDuration
+import com.example.model.GitHubRelease
 import com.example.model.GuidedSettings
 import com.example.model.SpeechRateOption
+import com.example.model.UpdateCheckState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GuidedSettingsSheet(
     settings: GuidedSettings,
+    updateState: UpdateCheckState,
     onUpdateSettings: ((GuidedSettings) -> GuidedSettings) -> Unit,
+    onSaveRepoAndCheck: (String) -> Unit,
+    onOpenRelease: (GitHubRelease) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -208,6 +230,31 @@ fun GuidedSettingsSheet(
                 }
             }
 
+            // Video-specific voice & audio toggles
+            if (settings.voiceGuidanceEnabled) {
+                SettingToggleRow(
+                    icon = Icons.Rounded.RecordVoiceOver,
+                    title = stringResource(R.string.settings_video_voice),
+                    subtitle = stringResource(R.string.settings_video_voice_desc),
+                    checked = settings.videoVoiceDuringRecording,
+                    tag = "setting_video_voice_switch",
+                    onCheckedChange = { checked ->
+                        onUpdateSettings { it.copy(videoVoiceDuringRecording = checked) }
+                    },
+                )
+            }
+
+            SettingToggleRow(
+                icon = Icons.Rounded.Mic,
+                title = stringResource(R.string.settings_video_audio),
+                subtitle = stringResource(R.string.settings_video_audio_desc),
+                checked = settings.recordAudioEnabled,
+                tag = "setting_video_audio_switch",
+                onCheckedChange = { checked ->
+                    onUpdateSettings { it.copy(recordAudioEnabled = checked) }
+                },
+            )
+
             // Haptics & Audio Tones
             SettingToggleRow(
                 icon = Icons.Rounded.Vibration,
@@ -257,6 +304,28 @@ fun GuidedSettingsSheet(
             )
 
             SettingToggleRow(
+                icon = Icons.Rounded.Bedtime,
+                title = stringResource(R.string.settings_night_mode),
+                subtitle = stringResource(R.string.settings_night_mode_desc),
+                checked = settings.nightModeEnabled,
+                tag = "setting_night_mode_switch",
+                onCheckedChange = { checked ->
+                    onUpdateSettings { it.copy(nightModeEnabled = checked) }
+                },
+            )
+
+            SettingToggleRow(
+                icon = Icons.Rounded.WbSunny,
+                title = stringResource(R.string.settings_lighting_guidance),
+                subtitle = stringResource(R.string.settings_lighting_guidance_desc),
+                checked = settings.lightingGuidanceEnabled,
+                tag = "setting_lighting_guidance_switch",
+                onCheckedChange = { checked ->
+                    onUpdateSettings { it.copy(lightingGuidanceEnabled = checked) }
+                },
+            )
+
+            SettingToggleRow(
                 icon = Icons.Rounded.Flip,
                 title = stringResource(R.string.settings_mirror_front),
                 subtitle = stringResource(R.string.settings_mirror_front_desc),
@@ -266,6 +335,206 @@ fun GuidedSettingsSheet(
                     onUpdateSettings { it.copy(mirrorFrontCaptures = checked) }
                 },
             )
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // App Updates (GitHub Releases) Section
+            GitHubUpdatesSettingsSection(
+                settings = settings,
+                updateState = updateState,
+                onToggleAutoCheck = { checked ->
+                    onUpdateSettings { it.copy(autoCheckUpdates = checked) }
+                },
+                onSaveRepoAndCheck = onSaveRepoAndCheck,
+                onOpenRelease = onOpenRelease,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GitHubUpdatesSettingsSection(
+    settings: GuidedSettings,
+    updateState: UpdateCheckState,
+    onToggleAutoCheck: (Boolean) -> Unit,
+    onSaveRepoAndCheck: (String) -> Unit,
+    onOpenRelease: (GitHubRelease) -> Unit,
+) {
+    var repoInput by remember(settings.githubRepository) {
+        mutableStateOf(settings.githubRepository)
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.settings_updates_section),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = stringResource(R.string.settings_current_version, "v${BuildConfig.VERSION_NAME}"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        SettingToggleRow(
+            icon = Icons.Rounded.SystemUpdate,
+            title = stringResource(R.string.settings_auto_updates),
+            subtitle = stringResource(R.string.settings_auto_updates_desc),
+            checked = settings.autoCheckUpdates,
+            tag = "setting_auto_updates_switch",
+            onCheckedChange = onToggleAutoCheck,
+        )
+
+        OutlinedTextField(
+            value = repoInput,
+            onValueChange = { repoInput = it },
+            label = { Text(stringResource(R.string.settings_github_repo_label)) },
+            placeholder = { Text(stringResource(R.string.settings_github_repo_placeholder)) },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("setting_github_repo_input"),
+        )
+
+        Button(
+            onClick = { onSaveRepoAndCheck(repoInput) },
+            enabled = updateState !is UpdateCheckState.Checking,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("check_updates_button"),
+        ) {
+            if (updateState is UpdateCheckState.Checking) {
+                CircularProgressIndicator(
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(stringResource(R.string.settings_checking_updates))
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.Refresh,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_check_updates))
+            }
+        }
+
+        // Update Status Feedback Card
+        when (updateState) {
+            is UpdateCheckState.UpdateAvailable -> {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("update_status_available_card"),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.SystemUpdate,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.updates_status_available,
+                                    updateState.release.tagName,
+                                ),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        if (updateState.release.releaseNotes.isNotBlank()) {
+                            Text(
+                                text = updateState.release.releaseNotes,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 4,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Button(
+                            onClick = { onOpenRelease(updateState.release) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("open_github_release_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.updates_open_github))
+                        }
+                    }
+                }
+            }
+            is UpdateCheckState.UpToDate -> {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.updates_status_up_to_date,
+                                "v${updateState.currentVersion}",
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+            is UpdateCheckState.Error -> {
+                Text(
+                    text = updateState.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("update_status_error_text"),
+                )
+            }
+            UpdateCheckState.NotConfigured -> {
+                Text(
+                    text = stringResource(R.string.updates_status_not_configured),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            UpdateCheckState.Idle, UpdateCheckState.Checking -> Unit
         }
     }
 }
